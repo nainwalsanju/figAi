@@ -1,0 +1,11 @@
+.git
+.gitignore
+.env
+.claude
+.m2
+target
+frontend/node_modules
+frontend/dist
+figai.db
+app.log
+*.log

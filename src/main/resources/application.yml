@@ -1,0 +1,62 @@
+server:
+  port: 9090
+
+spring:
+  application:
+    name: fig-catalog-api
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:sqlite:figai.db}
+    driver-class-name: org.sqlite.JDBC
+
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Spring AI configuration for OpenRouter
+  ai:
+    openai:
+      api-key: ${OPENROUTER_API_KEY:}
+      base-url: https://openrouter.ai/api
+      chat:
+        options:
+          model: stepfun/step-3.5-flash:free
+
+# Actuator configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# Swagger UI configuration
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# Resilience4j Configuration
+resilience4j.circuitbreaker:
+  instances:
+    aiSearch:
+      slidingWindowSize: 5
+      failureRateThreshold: 50
+      waitDurationInOpenState: 10s
+      permittedNumberOfCallsInHalfOpenState: 3
+
+resilience4j.ratelimiter:
+  instances:
+    searchAPI:
+      limitForPeriod: 10
+      limitRefreshPeriod: 1m
+      timeoutDuration: 5s
